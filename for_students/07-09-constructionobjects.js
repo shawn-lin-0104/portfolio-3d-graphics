@@ -334,3 +334,296 @@ export class GrExcavator extends GrObject {
     this.bucket.rotation.z = degreesToRadians(paramValues[6]);
   }
 }
+
+
+
+// A simple Mini-Loader
+export class GrMiniLoader extends GrObject {
+  
+  constructor(params = {}) {
+    let miniLoader = new T.Group();
+
+    let exSettings = {
+      steps: 2,
+      depth: 0.5,
+      bevelEnabled: false
+    };
+
+    
+    let base_curve = new T.Shape();
+    base_curve.moveTo(-1, 0);
+    base_curve.lineTo(-1.2, 0.2);
+    base_curve.lineTo(-1.2, 0.4);
+    base_curve.lineTo(-1, 0.6);
+    base_curve.lineTo(1, 0.6);
+    base_curve.lineTo(1.2, 0.4);
+    base_curve.lineTo(1.2, 0.2);
+    base_curve.lineTo(1, 0);
+    base_curve.lineTo(-1, 0);
+    let base_geom = new T.ExtrudeGeometry(base_curve, exSettings);
+    let excavator_mat = new T.MeshStandardMaterial({
+      color: "yellow",
+      metalness: 0.5,
+      roughness: 0.7
+    });
+    let base = new T.Mesh(base_geom, excavator_mat);
+    miniLoader.add(base);
+    base.translateZ(-0.2);
+
+    
+    let pedestal_curve = new T.Shape();
+    pedestal_curve.moveTo(-0.35, 0);
+    pedestal_curve.lineTo(-0.35, 0.25);
+    pedestal_curve.lineTo(0.35, 0.25);
+    pedestal_curve.lineTo(0.35, 0);
+    pedestal_curve.lineTo(-0.35, 0);
+    let pedestal_geom = new T.ExtrudeGeometry(pedestal_curve, exSettings);
+    let pedestal = new T.Mesh(pedestal_geom, excavator_mat);
+    miniLoader.add(pedestal);
+    pedestal.translateY(0.6);
+    pedestal.translateZ(-0.2);
+
+    
+    // For the cab, we create a new group, since the cab should be able to spin on the pedestal.
+    let cab_group = new T.Group();
+    miniLoader.add(cab_group);
+    cab_group.translateY(0.7);
+    let cab_curve = new T.Shape();
+    cab_curve.moveTo(-1, 0);
+    cab_curve.lineTo(1, 0);
+    cab_curve.lineTo(1, 1);
+    cab_curve.lineTo(-1, 1);
+    cab_curve.lineTo(-1, 0);
+    let cab_geom = new T.ExtrudeGeometry(cab_curve, exSettings);
+    let cab = new T.Mesh(cab_geom, excavator_mat);
+    cab_group.add(cab);
+    cab.translateZ(-0.2);
+
+
+    let arm_group = new T.Group();
+    cab_group.add(arm_group);
+    arm_group.position.set(-0.8, 0.2, 0);
+    let arm_curve = new T.Shape();
+    arm_curve.moveTo(0, 0);
+    arm_curve.lineTo(-0.5, 0);
+    arm_curve.lineTo(-0.5, 0.25);
+    arm_curve.lineTo(0, 0.25);
+    arm_curve.lineTo(0, 0);
+    let arm_geom = new T.ExtrudeGeometry(arm_curve, exSettings);
+    let arm_mat = new T.MeshStandardMaterial({
+      color: "#888888",
+      metalness: 0.6,
+      roughness: 0.3
+    });
+    let arm = new T.Mesh(arm_geom, arm_mat);
+    arm_group.add(arm);
+    arm.translateZ(-0.2);
+
+    
+    let forearm_group = new T.Group();
+    arm_group.add(forearm_group);
+    forearm_group.position.set(-0.5, -0.65, 0);
+    let forearm_curve = new T.Shape();
+    forearm_curve.moveTo(0, 0);
+    forearm_curve.lineTo(-1, 0);
+    forearm_curve.lineTo(-0.5, 1);
+    forearm_curve.lineTo(0, 1);
+    forearm_curve.lineTo(0, 0);
+    let forearm_geom = new T.ExtrudeGeometry(forearm_curve, exSettings);
+    let forearm = new T.Mesh(forearm_geom, arm_mat);
+    forearm_group.add(forearm);
+    forearm.translateZ(-0.2);
+
+    // note that we have to make the Object3D before we can call
+    // super and we have to call super before we can use this
+    // The parameters for sliders are also defined here.
+    super(`Mini-Loader`, miniLoader, [
+      ["x", -10, 10, 0],
+      ["z", -10, 10, 0],
+      ["theta", 0, 360, 0],
+      ["spin", 0, 360, 0],
+      ["bucket-height", 0, 30, 0]/* ,
+      ["forearm_rotate", 0, 90, 45],
+      ["bucket_rotate", -90, 45, 0] */
+    ]);
+    // As with the crane, we save the "excavator" group as the "whole object" of the GrExcavator class.
+    // We also save the groups of each object that may be manipulated by the UI.
+    this.whole_ob = miniLoader;
+    this.cab = cab_group;
+    this.arm = arm_group;
+    this.forearm = forearm_group;
+    //this.bucket = bucket_group;
+
+    // put the object in its place
+    this.whole_ob.position.x = params.x ? Number(params.x) : 0;
+    this.whole_ob.position.y = params.y ? Number(params.y) : 0;
+    this.whole_ob.position.z = params.z ? Number(params.z) : 0;
+    //let scale = params.size ? Number(params.size) : 1;
+    //excavator.scale.set(scale, scale, scale);
+  }
+
+  // As with the crane, we wire up each saved group with the appropriate parameter defined in the "super" call.
+  // Note, with the forearm, there is an extra bit of rotation added, which allows us to create a rotation offset,
+  // while maintaining a nice 0-90 range for the slider itself.
+  update(paramValues) {
+    this.whole_ob.position.x = paramValues[0];
+    this.whole_ob.position.z = paramValues[1];
+    this.whole_ob.rotation.y = degreesToRadians(paramValues[2]);
+    this.cab.rotation.y = degreesToRadians(paramValues[3]);
+    this.arm.rotation.z = degreesToRadians(-paramValues[4]);
+    //this.forearm.rotation.z = degreesToRadians(paramValues[5]) + Math.PI / 16;
+    //this.bucket.rotation.z = degreesToRadians(paramValues[6]);
+  }
+}
+
+export class GrForkLyft extends GrObject {
+  
+  constructor(params = {}) {
+    let forkLyft = new T.Group();
+
+    let exSettings = {
+      steps: 2,
+      depth: 0.5,
+      bevelEnabled: false
+    };
+
+    
+    let base_curve = new T.Shape();
+    base_curve.moveTo(-1, 0);
+    base_curve.lineTo(-1.2, 0.2);
+    base_curve.lineTo(-1.2, 0.4);
+    base_curve.lineTo(-1, 0.6);
+    base_curve.lineTo(1, 0.6);
+    base_curve.lineTo(1.2, 0.4);
+    base_curve.lineTo(1.2, 0.2);
+    base_curve.lineTo(1, 0);
+    base_curve.lineTo(-1, 0);
+    let base_geom = new T.ExtrudeGeometry(base_curve, exSettings);
+    let excavator_mat = new T.MeshStandardMaterial({
+      color: "yellow",
+      metalness: 0.5,
+      roughness: 0.7
+    });
+    let base = new T.Mesh(base_geom, excavator_mat);
+    forkLyft.add(base);
+    base.translateZ(-0.2);
+
+    
+    let pedestal_curve = new T.Shape();
+    pedestal_curve.moveTo(-0.35, 0);
+    pedestal_curve.lineTo(-0.35, 0.25);
+    pedestal_curve.lineTo(0.35, 0.25);
+    pedestal_curve.lineTo(0.35, 0);
+    pedestal_curve.lineTo(-0.35, 0);
+    let pedestal_geom = new T.ExtrudeGeometry(pedestal_curve, exSettings);
+    let pedestal = new T.Mesh(pedestal_geom, excavator_mat);
+    forkLyft.add(pedestal);
+    pedestal.translateY(0.6);
+    pedestal.translateZ(-0.2);
+
+    
+    // For the cab, we create a new group, since the cab should be able to spin on the pedestal.
+    let cab_group = new T.Group();
+    forkLyft.add(cab_group);
+    cab_group.translateY(0.7);
+    let cab_curve = new T.Shape();
+    cab_curve.moveTo(-1, 0);
+    cab_curve.lineTo(1, 0);
+    cab_curve.lineTo(1, 1);
+    cab_curve.lineTo(-1, 1);
+    cab_curve.lineTo(-1, 0);
+    let cab_geom = new T.ExtrudeGeometry(cab_curve, exSettings);
+    let cab = new T.Mesh(cab_geom, excavator_mat);
+    cab_group.add(cab);
+    cab.translateZ(-0.2);
+
+
+    let arm_group = new T.Group();
+    cab_group.add(arm_group);
+    arm_group.position.set(-0.8, 0.2, 0);
+    let arm_curve = new T.Shape();
+    arm_curve.moveTo(0, 0);
+    arm_curve.lineTo(-0.5, 0);
+    arm_curve.lineTo(-0.5, 0.25);
+    arm_curve.lineTo(0, 0.25);
+    arm_curve.lineTo(0, 0);
+    let arm_geom = new T.ExtrudeGeometry(arm_curve, exSettings);
+    let arm_mat = new T.MeshStandardMaterial({
+      color: "#888888",
+      metalness: 0.6,
+      roughness: 0.3
+    });
+    let arm = new T.Mesh(arm_geom, arm_mat);
+    arm_group.add(arm);
+    arm.translateZ(-0.2);
+
+    
+    let forearm_group = new T.Group();
+    arm_group.add(forearm_group);
+    forearm_group.position.set(-0.5, -0.75, 0);
+    let forearm_curve = new T.Shape();
+    forearm_curve.moveTo(0, 0);
+    forearm_curve.lineTo(-0.1, 0.1);
+    forearm_curve.lineTo(-0.1, 2.5);
+    forearm_curve.lineTo(0, 2.5);
+    forearm_curve.lineTo(0, 0);
+    let forearm_geom = new T.ExtrudeGeometry(forearm_curve, exSettings);
+    let forearm = new T.Mesh(forearm_geom, arm_mat);
+    forearm_group.add(forearm);
+    forearm.translateZ(-0.2);
+
+    let elevate_group = new T.Group();
+    forearm_group.add(elevate_group);
+    elevate_group.position.set(-0.1, 0, 0);
+    let elevate_curve = new T.Shape();
+    elevate_curve.moveTo(0, 0);
+    elevate_curve.lineTo(-1, 0);
+    elevate_curve.lineTo(-1, 0.1);
+    elevate_curve.lineTo(0, 0.1);
+    elevate_curve.lineTo(0, 0);
+    let elevate_geom = new T.ExtrudeGeometry(elevate_curve, exSettings);
+    let elevate = new T.Mesh(elevate_geom, arm_mat);
+    elevate_group.add(elevate);
+    elevate.translateZ(-0.2);
+
+    // note that we have to make the Object3D before we can call
+    // super and we have to call super before we can use this
+    // The parameters for sliders are also defined here.
+    super(`Fork_Lyft`, forkLyft, [
+      ["x", -10, 10, 0],
+      ["z", -10, 10, 0],
+      ["theta", 0, 360, 0],
+      ["spin", 0, 360, 0],
+      ["Stick-Height", 0, 2, 0]/* ,
+      ["forearm_rotate", 0, 90, 45],
+      ["bucket_rotate", -90, 45, 0] */
+    ]);
+    // As with the crane, we save the "excavator" group as the "whole object" of the GrExcavator class.
+    // We also save the groups of each object that may be manipulated by the UI.
+    this.whole_ob = forkLyft;
+    this.cab = cab_group;
+    this.arm = elevate_group;
+    this.forearm = forearm_group;
+    //this.bucket = bucket_group;
+
+    // put the object in its place
+    this.whole_ob.position.x = params.x ? Number(params.x) : 0;
+    this.whole_ob.position.y = params.y ? Number(params.y) : 0;
+    this.whole_ob.position.z = params.z ? Number(params.z) : 0;
+    //let scale = params.size ? Number(params.size) : 1;
+    //excavator.scale.set(scale, scale, scale);
+  }
+
+  // As with the crane, we wire up each saved group with the appropriate parameter defined in the "super" call.
+  // Note, with the forearm, there is an extra bit of rotation added, which allows us to create a rotation offset,
+  // while maintaining a nice 0-90 range for the slider itself.
+  update(paramValues) {
+    this.whole_ob.position.x = paramValues[0];
+    this.whole_ob.position.z = paramValues[1];
+    this.whole_ob.rotation.y = degreesToRadians(paramValues[2]);
+    this.cab.rotation.y = degreesToRadians(paramValues[3]);
+    this.arm.position.y = paramValues[4];
+    //this.forearm.rotation.z = degreesToRadians(paramValues[5]) + Math.PI / 16;
+    //this.bucket.rotation.z = degreesToRadians(paramValues[6]);
+  }
+}
