@@ -1,6 +1,40 @@
+# Portfolio 2: 3D Graphics
+
+A collection of interactive 3D graphics scenes built for CS559 (Computer Graphics) at the University of Wisconsin–Madison, Spring 2025. All scenes are built with **Three.js** and run in the browser.
+
+## Project Overview
+
+Nine standalone 3D scenes covering core real-time graphics techniques — from scene hierarchy and animation to texturing, reflections, and environment mapping.
+
+## Scenes
+
+- **Snowman** — Classic 3-ball snowman built from Three.js primitives (spheres, cone, cylinder)
+- **Flying Object & Radar Dish** — Articulated helicopter/quadcopter flying in a circle; a radar dish on the ground that dynamically tracks it using `lookAt`
+- **Amusement Park Rides** — Animated carousel and additional rides built with the CS559 scene graph framework
+- **Construction Equipment** — Two articulated machines (e.g. excavator, crane) with UI sliders controlling joint angles
+- **Buildings with Textures** — Custom mesh buildings with applied textures; at least one mesh defined procedurally in code
+- **Vehicle with Environment Map** — Reflective vehicle using cube map environment mapping and a skybox
+- **Real-World Object** — A real object modeled from simple geometry with a hand-photographed texture
+- **Free Creative Scene** — An open-ended 3D scene combining techniques from across the portfolio
+
+## Tech Stack
+
+- Three.js (r3f / vanilla)
+- JavaScript (ES6 modules)
+- HTML5 / CSS
+
+## Running Locally
+
+```bash
+python3 -m http.server 8000
+# Open http://localhost:8000
+```
+
+---
+
 # CS559 Workbook, Spring 2025
 
-This set of web pages forms a "workbook" assignment for 
+This set of web pages forms a "workbook" assignment for
 CS559, Computer Graphics at the University of Wisconsin for Spring 2025.
 
 Students should run a local web server and start with the `index.html` page.
